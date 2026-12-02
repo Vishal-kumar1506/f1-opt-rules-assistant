@@ -1,0 +1,14 @@
+requests
+beautifulsoup4
+lxml
+pandas
+numpy
+pyyaml
+tqdm
+scikit-learn
+sentence-transformers
+faiss-cpu
+rank-bm25
+streamlit
+matplotlib
+pytest
