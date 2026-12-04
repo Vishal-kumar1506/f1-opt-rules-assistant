@@ -1,0 +1,7 @@
+{
+  "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "chunk_count": 239,
+  "embedding_dimension": 384,
+  "metric": "inner_product_on_normalized_embeddings",
+  "bm25_tokenizer": "lowercase words preserving hyphens"
+}

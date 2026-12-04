@@ -32,6 +32,35 @@ def clean_metadata_value(value):
     return value
 
 
+def restrict_ecfr_to_f1(text: str) -> str:
+    """Keep only 8 CFR 214.2(f), the F-1 student section."""
+    lines = text.splitlines()
+
+    f_positions = [
+        index
+        for index, line in enumerate(lines)
+        if line.strip() == "(f)"
+    ]
+
+    if not f_positions:
+        raise ValueError("Could not find the top-level eCFR (f) section")
+
+    start = f_positions[-1]
+
+    g_positions = [
+        index
+        for index, line in enumerate(lines)
+        if index > start and line.strip() == "(g)"
+    ]
+
+    if not g_positions:
+        raise ValueError("Could not find the end of the eCFR (f) section")
+
+    end = g_positions[0]
+
+    return "\n".join(lines[start:end])
+
+
 def main() -> None:
     download_log = pd.read_csv(LOG_PATH)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -48,6 +77,9 @@ def main() -> None:
 
         file_path = PROJECT_ROOT / raw_path
         text = parse_file(file_path)
+
+        if row.get("doc_id") == "ecfr_214_2_f":
+            text = restrict_ecfr_to_f1(text)
 
         metadata = {
             field: clean_metadata_value(row.get(field))
