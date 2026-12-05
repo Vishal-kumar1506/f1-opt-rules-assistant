@@ -1,9 +1,9 @@
 question_id,question,question_type,answerable,source_doc_id,source_section,reference_answer,expected_citation,verified_by_user,notes
-Q001,,,,,,,,,
-Q002,,,,,,,,,
-Q003,,,,,,,,,
-Q004,,,,,,,,,
-Q005,,,,,,,,,
+Q001,How many days of unemployment may accrue during post-completion OPT?,lookup,true,ecfr_214_2_f,(E) Periods of unemployment during post-completion OPT,"During post-completion OPT, F-1 status is dependent upon employment. Students may not accrue an aggregate of more than 90 days of unemployment during any post-completion OPT period described in 8 CFR 274a.12(c)(3)(i)(B).",8 CFR 214.2(f)(10)(ii)(E),true,Verified against local eCFR chunk ecfr_214_2_f_00036
+Q002,How many total days of unemployment may be allowed when a student receives the 24-month STEM OPT extension?,lookup,true,ecfr_214_2_f,(E) Periods of unemployment during post-completion OPT,"Students granted a 24-month OPT extension under paragraph (f)(10)(ii)(C)(2) of this section may not accrue an aggregate of more than 150 days of unemployment during a total OPT period, including any post-completion OPT period described in 8 CFR 274a.12(c)(3)(i)(B) and any subsequent 24-month extension period.",8 CFR 214.2(f)(10)(ii)(E),true,Verified against local eCFR chunk ecfr_214_2_f_00036
+Q003,How long is the STEM OPT extension?,lookup,true,uscis_opt,STEM OPT extension,You may apply for a 24-month extension of your post-completion OPT employment authorization.,USCIS OPT page — STEM OPT extension,true,Verified against local USCIS chunk uscis_opt_00002
+Q004,What degree levels may qualify a student for STEM OPT?,rule/condition,true,uscis_stem_opt,"To qualify for the 24-month extension, you must:","Have earned a bachelor’s, master’s, or doctoral degree from a school that is accredited by a U.S. Department of Education-recognized accrediting agency and is certified by the Student and Exchange Visitor Program (SEVP) at the time you submit your STEM OPT extension application.",USCIS STEM OPT page — qualification requirements,true,Verified against local USCIS chunk uscis_stem_opt_00002
+Q005,What changes must a STEM OPT student report to their DSO within 10 days?,deadline/reporting,true,uscis_stem_opt,"Report changes to the following information to your DSO within 10 days of the change, specifically:","Report changes to the following information to your DSO within 10 days of the change, specifically: Your legal name; Your residential or mailing address; Your email address; Your employer’s name; and Your employer’s address.",USCIS STEM OPT page — reporting requirements,true,Verified against local USCIS chunk uscis_stem_opt_00005
 Q006,,,,,,,,,
 Q007,,,,,,,,,
 Q008,,,,,,,,,
