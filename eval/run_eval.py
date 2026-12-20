@@ -43,7 +43,13 @@ def run_evaluation(
 
     records = []
 
-    for row in questions:
+    for index, row in enumerate(questions, start=1):
+        print(
+            f"Running question {index}/{len(questions)}: "
+            f"{row['question']}",
+            flush=True,
+        )
+
         result = answer_question(
             question=row["question"],
             searcher=searcher,
@@ -59,6 +65,11 @@ def run_evaluation(
         ]
 
         records.append(record)
+
+        print(
+            f"Finished question {index}/{len(questions)}",
+            flush=True,
+        )
 
     return {
         "summary": summarize_metrics(records),
@@ -103,7 +114,11 @@ def main():
     )
 
     RESULTS_PATH.write_text(
-        json.dumps(output, indent=2, ensure_ascii=False),
+        json.dumps(
+            output,
+            indent=2,
+            ensure_ascii=False,
+        ),
         encoding="utf-8",
     )
 

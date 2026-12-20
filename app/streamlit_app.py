@@ -23,6 +23,7 @@ def load_llm(provider):
 
 
 st.title("F-1 OPT Rules Assistant")
+
 st.write(
     "Ask questions about F-1 Optional Practical Training using "
     "the provided source documents."
@@ -51,7 +52,10 @@ question = st.text_area(
     height=120,
 )
 
-ask_button = st.button("Ask Assistant", type="primary")
+ask_button = st.button(
+    "Ask Assistant",
+    type="primary",
+)
 
 if ask_button:
     if not question.strip():
@@ -61,7 +65,9 @@ if ask_button:
             searcher = load_searcher()
             llm_client = load_llm(provider)
 
-            with st.spinner("Searching documents and generating answer..."):
+            with st.spinner(
+                "Searching documents and generating answer..."
+            ):
                 result = answer_question(
                     question=question,
                     searcher=searcher,
@@ -72,14 +78,41 @@ if ask_button:
             st.subheader("Answer")
             st.markdown(result["answer"])
 
-            st.caption(
-                f"Best retrieval score: "
-                f"{result.get('best_dense_score', 0.0):.3f}"
+            sources = result.get("results", [])
+
+            best_dense_score = max(
+                (
+                    source.get("dense_score", 0.0)
+                    for source in sources
+                ),
+                default=0.0,
             )
+
+            best_bm25_score = max(
+                (
+                    source.get("bm25_score", 0.0)
+                    for source in sources
+                ),
+                default=0.0,
+            )
+
+            if best_dense_score > 0.0:
+                st.caption(
+                    "Retrieval mode: Hybrid "
+                    "(dense + BM25) | "
+                    f"Best dense score: "
+                    f"{best_dense_score:.3f}"
+                )
+            else:
+                st.caption(
+                    "Retrieval mode: BM25 | "
+                    f"Best BM25 score: "
+                    f"{best_bm25_score:.3f}"
+                )
 
             with st.expander("Retrieved sources"):
                 for number, source in enumerate(
-                    result.get("results", []),
+                    sources,
                     start=1,
                 ):
                     metadata = source["metadata"]
@@ -88,13 +121,17 @@ if ask_button:
                         f"**[{number}] "
                         f"{metadata.get('title', 'Untitled source')}**"
                     )
+
                     st.write(
                         f"Section: "
                         f"{metadata.get('chunk_section', 'Unknown')}"
                     )
+
                     st.write(source["text"])
                     st.divider()
 
         except Exception as error:
-            st.error("The assistant could not answer the question.")
+            st.error(
+                "The assistant could not answer the question."
+            )
             st.exception(error)

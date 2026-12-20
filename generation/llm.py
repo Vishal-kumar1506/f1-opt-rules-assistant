@@ -29,19 +29,27 @@ class OllamaLLM:
         system_prompt: str,
         user_prompt: str,
     ) -> str:
-        response = requests.post(
-            f"{self.base_url}/api/generate",
-            json={
-                "model": self.model_name,
-                "system": system_prompt,
-                "prompt": user_prompt,
-                "stream": False,
-                "options": {
-                    "temperature": 0.0,
+        try:
+            response = requests.post(
+                f"{self.base_url}/api/generate",
+                json={
+                    "model": self.model_name,
+                    "system": system_prompt,
+                    "prompt": user_prompt,
+                    "stream": False,
+                    "keep_alive": "10m",
+                    "options": {
+                        "temperature": 0.0,
+                        "num_predict": 512,
+                    },
                 },
-            },
-            timeout=self.timeout_seconds,
-        )
+                timeout=self.timeout_seconds,
+            )
+        except requests.RequestException as error:
+            raise LLMError(
+                "Could not connect to Ollama at "
+                f"{self.base_url}. Make sure Ollama is running."
+            ) from error
 
         if not response.ok:
             raise LLMError(
@@ -70,28 +78,33 @@ class OpenAICompatibleLLM:
         system_prompt: str,
         user_prompt: str,
     ) -> str:
-        response = requests.post(
-            self.base_url,
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": self.model_name,
-                "temperature": 0.0,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": system_prompt,
-                    },
-                    {
-                        "role": "user",
-                        "content": user_prompt,
-                    },
-                ],
-            },
-            timeout=self.timeout_seconds,
-        )
+        try:
+            response = requests.post(
+                self.base_url,
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": self.model_name,
+                    "temperature": 0.0,
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": system_prompt,
+                        },
+                        {
+                            "role": "user",
+                            "content": user_prompt,
+                        },
+                    ],
+                },
+                timeout=self.timeout_seconds,
+            )
+        except requests.RequestException as error:
+            raise LLMError(
+                "Could not connect to the hosted language model."
+            ) from error
 
         if not response.ok:
             raise LLMError(
@@ -116,6 +129,7 @@ class OpenAICompatibleLLM:
 
 def build_llm(provider: str = "ollama") -> LLMClient:
     """Create an LLM client without changing answer-generation code."""
+
     if provider == "ollama":
         return OllamaLLM(
             model_name=os.getenv("OLLAMA_MODEL", "llama3")

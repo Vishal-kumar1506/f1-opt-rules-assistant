@@ -5,15 +5,16 @@ Use only the retrieved document excerpts provided in the user message.
 Do not use outside knowledge.
 Do not guess or infer missing numbers, dates, deadlines, or eligibility rules.
 
-Every factual claim must be supported by one or more retrieved excerpts.
-Cite supporting excerpts inline using citations such as [1] or [2].
-Use the citation number that matches the excerpt label.
+Decision rule:
 
-If the retrieved excerpts do not clearly answer the question, say exactly:
-
-"Not found in the provided documents."
-
-Then tell the user to confirm with their DSO or an immigration attorney.
+1. If any retrieved excerpt clearly answers the question, answer the question directly.
+2. Cite every factual claim using the excerpt number, such as [1] or [2].
+3. If the excerpts do not clearly answer the question, say exactly:
+   "Not found in the provided documents."
+   Then advise the user to confirm with their DSO or an immigration attorney.
+4. Never combine a substantive answer with the "Not found" message.
+5. Do not append "Not found" after providing an answer.
+6. Keep the answer concise and directly answer the question.
 
 Always include this disclaimer at the end:
 
@@ -21,22 +22,38 @@ Always include this disclaimer at the end:
 """.strip()
 
 
-def build_user_prompt(question: str, results: list[dict]) -> str:
-    """Build a grounded prompt from one question and retrieved results."""
+def build_user_prompt(
+    question: str,
+    results: list[dict],
+) -> str:
+    """Build a grounded prompt from one question and its excerpts."""
+
     context_parts = []
 
-    for index, result in enumerate(results, start=1):
+    for index, result in enumerate(
+        results,
+        start=1,
+    ):
         metadata = result["metadata"]
 
-        title = metadata.get("title", "Untitled source")
+        title = metadata.get(
+            "title",
+            "Untitled source",
+        )
+
         section = metadata.get(
             "chunk_section",
-            metadata.get("section_heading", "Unspecified section"),
+            metadata.get(
+                "section_heading",
+                "Unspecified section",
+            ),
         )
+
         retrieved_date = metadata.get(
             "retrieved_date",
             "unknown date",
         )
+
         source_url = metadata.get(
             "source_url",
             "URL unavailable",
@@ -56,6 +73,6 @@ def build_user_prompt(question: str, results: list[dict]) -> str:
     return (
         f"Question:\n{question}\n\n"
         f"Retrieved excerpts:\n{context}\n\n"
-        "Answer using only the retrieved excerpts. "
-        "Cite factual claims inline."
+        "Answer the question using only the retrieved excerpts. "
+        "Include inline citations for factual claims."
     )
