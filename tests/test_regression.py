@@ -1,6 +1,7 @@
 import numpy as np
 
 from eval.metrics import evaluate_item, summarize_metrics
+from generation.answer import answer_question
 from retrieval.rerank import lexical_rerank
 from retrieval.search import HybridSearcher
 
@@ -96,3 +97,35 @@ def test_citation_metrics_distinguish_valid_and_expected_sources():
 
     assert summary["citation_rate"] == 1.0
     assert summary["source_retrieval_rate"] == 1.0
+
+
+class EmptyEvidenceSearcher:
+    def search(self, question, top_k=5):
+        return [
+            {
+                "chunk_id": "irrelevant",
+                "text": "This excerpt does not answer the question.",
+                "metadata": {},
+                "dense_score": 0.0,
+                "bm25_score": 0.0,
+            }
+        ]
+
+
+class LLMThatMustNotBeCalled:
+    def generate(self, system_prompt, user_prompt):
+        raise AssertionError(
+            "The LLM should not be called when evidence is insufficient."
+        )
+
+
+def test_unanswerable_question_is_refused():
+    result = answer_question(
+        question="What is the weather on Mars today?",
+        searcher=EmptyEvidenceSearcher(),
+        llm_client=LLMThatMustNotBeCalled(),
+        top_k=5,
+    )
+
+    assert result["refused"] is True
+    assert "Not found in the provided documents." in result["answer"]
